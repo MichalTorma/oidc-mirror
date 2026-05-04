@@ -25,8 +25,10 @@ echo "--- 🔐 Fetching Cluster Root CA ---"
 kubectl get configmap kube-root-ca.crt -o jsonpath='{.data.ca\.crt}' > gimli-ca.crt
 
 # Update the issuer URL in the configuration file to match the public URL
-# This is required because GCP checks if the 'iss' in the token matches the discovery URL
-sed -i "s|https://kubernetes.default.svc.cluster.local|$ISSUER_URL|g" .well-known/openid-configuration
+# We replace the "issuer" and "jwks_uri" values to point to our mirror
+echo "--- 🛠️ Patching Discovery Document ---"
+sed -i "s|\"issuer\":\"[^\"]*\"|\"issuer\":\"$ISSUER_URL\"|g" .well-known/openid-configuration
+sed -i "s|\"jwks_uri\":\"[^\"]*\"|\"jwks_uri\":\"$ISSUER_URL/openid/v1/jwks\"|g" .well-known/openid-configuration
 
 echo "--- ✅ Extraction Complete ---"
 echo "Next steps:"
